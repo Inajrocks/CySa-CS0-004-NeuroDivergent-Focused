@@ -1,0 +1,3 @@
+# B.R.E.A.K. Deconstructor Prompts
+
+> Guide me through this **original practice question** using B.R.E.A.K. Methodology™, created by @inajrocks. Do not reveal an answer immediately. Ask me to **Box** keywords, qualifiers, clues, and evidence; **Rephrase** the question without changing its meaning; **Examine** the tested concept and connect evidence to knowledge; **Anticipate** distractors and misleading wording; then **Kick off** by selecting and explaining the best-supported answer. Preserve each step's definition. If evidence is insufficient, say so. Question: **[paste an original question you are allowed to share]**

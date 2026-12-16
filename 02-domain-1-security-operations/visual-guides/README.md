@@ -1,0 +1,3 @@
+# Domain 1 Visual Guides
+
+Add original diagrams, decision trees, timelines, or comparison tables for Security Operations concepts. Provide text descriptions so the key information is available without relying on color or imagery alone.

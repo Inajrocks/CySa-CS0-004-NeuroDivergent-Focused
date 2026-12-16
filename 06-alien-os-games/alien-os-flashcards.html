@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <title>Alien OS Flashcards | CySA+ NeuroDiv</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101a30;
+      color: #f3f6ff;
+      font-synthesis: none;
+      line-height: 1.55;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 2rem 1rem; }
+    main { width: min(100%, 48rem); margin: 0 auto; }
+    header, .card, .controls, footer { margin-block: 1.25rem; }
+    .eyebrow { color: #a9c5ff; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin-block: .2rem; font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.1; }
+    .muted { color: #c1cce2; }
+    .card { min-height: 16rem; padding: clamp(1.25rem, 5vw, 2.5rem); border: 1px solid #536489; border-radius: 1.25rem; background: #192844; }
+    .card h2 { margin-top: 0; color: #c9d8ff; font-size: 1rem; }
+    #question, #answer { font-size: clamp(1.2rem, 4vw, 1.7rem); }
+    #answer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #536489; }
+    button { min-height: 2.9rem; padding: .65rem 1rem; border: 2px solid transparent; border-radius: .65rem; background: #c9d8ff; color: #101a30; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #e2eaff; }
+    button.secondary { border-color: #91a8d7; background: transparent; color: #f3f6ff; }
+    button.secondary:hover { background: #263a5c; }
+    button:focus-visible { outline: 3px solid #ffdc7a; outline-offset: 3px; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .controls { display: flex; flex-wrap: wrap; gap: .75rem; }
+    #status { min-height: 1.6em; color: #d7e2ff; }
+    footer { border-top: 1px solid #536489; padding-top: 1rem; font-size: .95rem; }
+    a { color: #c9d8ff; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: no-preference) {
+      .card { animation: arrive .18s ease-out; }
+      @keyframes arrive { from { opacity: .7; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Alien OS · CySA+ NeuroDiv</p>
+      <h1>Flashcard Flight Deck</h1>
+      <p class="muted">One idea at a time. Think it through, reveal the explanation, then choose what you need next.</p>
+    </header>
+
+    <section class="card" aria-labelledby="card-heading">
+      <h2 id="card-heading"><span id="position"></span> · <span id="domain"></span></h2>
+      <p id="question"></p>
+      <div id="answer" hidden>
+        <strong>Answer &amp; why</strong>
+        <p id="explanation"></p>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="controls" aria-label="Flashcard controls">
+      <button id="reveal">Reveal answer</button>
+      <button id="again" class="secondary" disabled>Need another pass</button>
+      <button id="got-it" disabled>Got it</button>
+    </div>
+
+    <section id="finished" hidden aria-labelledby="finished-heading">
+      <h2 id="finished-heading">Round complete ✨</h2>
+      <p>You reviewed every card in this round. Take a pause, or fly through the deck again.</p>
+      <button id="restart">Start another round</button>
+    </section>
+
+    <p><button id="reset" class="secondary" type="button">Reset saved progress</button></p>
+    <footer>
+      <p>Original study prompts; not real or recalled exam questions. This game is an independent learning resource, not affiliated with CompTIA.</p>
+      <p>Progress is stored in this browser on this device only. <a href="../README.md">Back to the repository</a>.</p>
+      <p>© 2026 @inajrocks · Different minds. Different approaches. Equal potential.</p>
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const cards = [
+      { id: "triage", domain: "Security Operations", question: "During alert triage, what should an analyst establish before deciding how to escalate?", answer: "The alert's context, supporting evidence, potential impact, and confidence level.", explanation: "Triage is evidence-led. Validate the signal and its scope before assigning severity or taking action." },
+      { id: "false-positive", domain: "Security Operations", question: "What is a false positive in alert monitoring?", answer: "An alert that indicates suspicious activity when the activity is actually benign.", explanation: "Check context and supporting telemetry; a label alone does not establish malicious activity." },
+      { id: "prioritization", domain: "Vulnerability Management", question: "Why should remediation priority not rely on a severity score alone?", answer: "Priority also depends on exposure, asset importance, exploit context, and business impact.", explanation: "A score is one input. Risk-based prioritization considers the environment and likely consequences." },
+      { id: "validation", domain: "Vulnerability Management", question: "After a remediation is reported complete, what is a useful next step?", answer: "Validate the change and confirm the finding's status using an appropriate, authorized method.", explanation: "Verification closes the loop and helps distinguish successful remediation from an administrative status change." },
+      { id: "containment", domain: "Incident Response Management", question: "What is the purpose of containment during incident response?", answer: "Limit an incident's spread or impact while preserving a path to investigate and recover.", explanation: "Containment choices should match evidence, operational needs, and the response plan." },
+      { id: "evidence", domain: "Incident Response Management", question: "Why document evidence handling during an investigation?", answer: "To preserve integrity, traceability, and a clear record of what was collected and by whom.", explanation: "Consistent documentation supports reliable analysis and later review. Follow the organization's procedures." },
+      { id: "audience", domain: "Reporting and Communication", question: "What makes a security finding useful to a non-technical stakeholder?", answer: "A concise explanation of impact, confidence, business relevance, and a clear next step.", explanation: "Translate technical evidence without overstating certainty or hiding important limitations." },
+      { id: "break", domain: "Learning Frameworks", question: "In B.R.E.A.K. Methodology™, what does “Anticipate” ask a learner to do?", answer: "Recognize distractors, misleading wording, and incorrect alternatives.", explanation: "B.R.E.A.K. Methodology™ was created by @inajrocks. Anticipate follows Box, Rephrase, and Examine; Kick off selects and explains the best-supported answer." }
+    ];
+    const storageKey = "cysa-neurodiv-alien-os-flashcards-v1";
+    const elements = {
+      position: document.querySelector("#position"),
+      domain: document.querySelector("#domain"),
+      question: document.querySelector("#question"),
+      answer: document.querySelector("#answer"),
+      explanation: document.querySelector("#explanation"),
+      status: document.querySelector("#status"),
+      reveal: document.querySelector("#reveal"),
+      again: document.querySelector("#again"),
+      gotIt: document.querySelector("#got-it"),
+      finished: document.querySelector("#finished")
+    };
+    let storageNotice = "";
+    function freshState() {
+      return { queue: cards.map((card) => card.id), completed: [] };
+    }
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && Array.isArray(saved.queue) && Array.isArray(saved.completed)) {
+          const validIds = new Set(cards.map((card) => card.id));
+          const completed = [...new Set(saved.completed.filter((id) => validIds.has(id)))];
+          const completedIds = new Set(completed);
+          const queue = [...new Set(saved.queue.filter((id) => validIds.has(id) && !completedIds.has(id)))];
+          const seen = new Set([...queue, ...completed]);
+          for (const card of cards) {
+            if (!seen.has(card.id)) queue.push(card.id);
+          }
+          return { queue, completed };
+        }
+      } catch {
+        storageNotice = " Saved progress could not be read; this round starts fresh.";
+      }
+      return freshState();
+    }
+    let state = loadState();
+    let revealed = false;
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch {
+        storageNotice = " Progress cannot be saved in this browser; you can still continue this round.";
+      }
+    }
+    function render() {
+      const card = cards.find((item) => item.id === state.queue[0]);
+      const isFinished = !card;
+      elements.finished.hidden = !isFinished;
+      document.querySelector(".card").hidden = isFinished;
+      document.querySelector(".controls").hidden = isFinished;
+      if (isFinished) {
+        elements.status.textContent = `${state.completed.length} cards marked got it.`;
+        saveState();
+        elements.status.textContent += storageNotice;
+        return;
+      }
+      elements.position.textContent = `${state.queue.length} card${state.queue.length === 1 ? "" : "s"} in queue`;
+      elements.domain.textContent = card.domain;
+      elements.question.textContent = card.question;
+      elements.explanation.textContent = card.answer + " " + card.explanation;
+      elements.answer.hidden = !revealed;
+      elements.reveal.disabled = revealed;
+      elements.again.disabled = !revealed;
+      elements.gotIt.disabled = !revealed;
+      elements.status.textContent = revealed ? "Choose “Need another pass” to revisit this card, or “Got it” to finish it for this round." : "Pause to think or say your answer before revealing.";
+      saveState();
+      elements.status.textContent += storageNotice;
+    }
+    function advance(markComplete) {
+      const [current] = state.queue.splice(0, 1);
+      if (!current) return;
+      if (markComplete && !state.completed.includes(current)) state.completed.push(current);
+      if (!markComplete) state.queue.push(current);
+      revealed = false;
+      render();
+    }
+    elements.reveal.addEventListener("click", () => { revealed = true; render(); });
+    elements.again.addEventListener("click", () => advance(false));
+    elements.gotIt.addEventListener("click", () => advance(true));
+    document.querySelector("#restart").addEventListener("click", () => {
+      state = freshState();
+      revealed = false;
+      render();
+    });
+    document.querySelector("#reset").addEventListener("click", () => {
+      state = freshState();
+      revealed = false;
+      render();
+      elements.status.textContent = "Saved progress reset. Your new round is ready.";
+    });
+    render();
+  </script>
+</body>
+</html>
